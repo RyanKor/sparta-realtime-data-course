@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Communication Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>스파르타 실시간 데이터 처리 강의 폴링 / 웹소켓 / 서버전송이벤트 데모 </h1>
+            <p>Comparing Short Polling, WebSocket, and Server-Sent Events</p>
+        </header>
+
+        <div class="grid">
+            <!-- Polling Section -->
+            <div class="card polling">
+                <div class="card-header">
+                    <h2>Short Polling</h2>
+                    <span class="status-indicator" id="polling-status"></span>
+                </div>
+                <div class="card-body">
+                    <p>Periodically asks the server for data.</p>
+                    <div class="controls">
+                        <button id="start-polling" class="btn primary">Start Polling</button>
+                        <button id="stop-polling" class="btn secondary" disabled>Stop Polling</button>
+                    </div>
+                    <div class="log-container" id="polling-log">
+                        <div class="log-placeholder">Waiting to start...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WebSocket Section -->
+            <div class="card websocket">
+                <div class="card-header">
+                    <h2>WebSocket</h2>
+                    <span class="status-indicator" id="ws-status"></span>
+                </div>
+                <div class="card-body">
+                    <p>Bidirectional, persistent connection.</p>
+                    <div class="controls">
+                        <button id="ws-connect" class="btn primary">Connect</button>
+                        <button id="ws-disconnect" class="btn secondary" disabled>Disconnect</button>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="ws-input" placeholder="Type a message..." disabled>
+                        <button id="ws-send" class="btn accent" disabled>Send</button>
+                    </div>
+                    <div class="log-container" id="ws-log">
+                        <div class="log-placeholder">Disconnected</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SSE Section -->
+            <div class="card sse">
+                <div class="card-header">
+                    <h2>Server-Sent Events</h2>
+                    <span class="status-indicator" id="sse-status"></span>
+                </div>
+                <div class="card-body">
+                    <p>Unidirectional stream from server to client.</p>
+                    <div class="controls">
+                        <button id="start-sse" class="btn primary">Start SSE</button>
+                        <button id="stop-sse" class="btn secondary" disabled>Stop SSE</button>
+                    </div>
+                    <div class="log-container" id="sse-log">
+                        <div class="log-placeholder">Waiting to start...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>

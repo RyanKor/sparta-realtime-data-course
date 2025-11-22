@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMP Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .control-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .log-container { height: 400px; overflow-y: auto; background: #f5f5f5; border: 1px solid #ccc; padding: 10px; font-family: monospace; }
+        .log-entry { margin-bottom: 5px; border-bottom: 1px solid #eee; }
+        .log-time { color: #888; margin-right: 10px; }
+        .status { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: red; margin-right: 5px; }
+        .status.active { background: green; }
+        button { cursor: pointer; padding: 5px 10px; }
+        input { padding: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>STOMP Test Client</h1>
+        
+        <div class="control-panel">
+            <h3>Connection</h3>
+            <div>
+                <span id="status-indicator" class="status"></span>
+                <span id="status-text">Disconnected</span>
+            </div>
+            <br>
+            <button id="connect-btn">Connect</button>
+            <button id="disconnect-btn" disabled>Disconnect</button>
+        </div>
+
+        <div class="control-panel">
+            <h3>Subscription</h3>
+            <input type="text" id="sub-topic" value="/topic/test" placeholder="Topic (e.g. /topic/test)">
+            <button id="subscribe-btn" disabled>Subscribe</button>
+        </div>
+
+        <div class="control-panel">
+            <h3>Send Message</h3>
+            <input type="text" id="send-topic" value="/topic/test" placeholder="Topic">
+            <input type="text" id="send-message" placeholder="Message">
+            <button id="send-btn" disabled>Send</button>
+        </div>
+
+        <div class="log-container" id="log-container">
+            <div class="log-entry">Logs will appear here...</div>
+        </div>
+    </div>
+
+    <script>
+        const stompClient = new StompJs.Client({
+            brokerURL: `ws://${window.location.host}/stomp`,
+        });
+
+        const log = (message) => {
+            const container = document.getElementById('log-container');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString()}]</span> ${message}`;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        };
+
+        const updateStatus = (connected) => {
+            const indicator = document.getElementById('status-indicator');
+            const text = document.getElementById('status-text');
+            const connectBtn = document.getElementById('connect-btn');
+            const disconnectBtn = document.getElementById('disconnect-btn');
+            const subscribeBtn = document.getElementById('subscribe-btn');
+            const sendBtn = document.getElementById('send-btn');
+
+            if (connected) {
+                indicator.classList.add('active');
+                text.textContent = 'Connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                subscribeBtn.disabled = false;
+                sendBtn.disabled = false;
+            } else {
+                indicator.classList.remove('active');
+                text.textContent = 'Disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                subscribeBtn.disabled = true;
+                sendBtn.disabled = true;
+            }
+        };
+
+        stompClient.onConnect = (frame) => {
+            updateStatus(true);
+            log('Connected: ' + frame);
+        };
+
+        stompClient.onWebSocketError = (error) => {
+            log('WebSocket Error: ' + error);
+        };
+
+        stompClient.onStompError = (frame) => {
+            log('Broker reported error: ' + frame.headers['message']);
+            log('Additional details: ' + frame.body);
+        };
+
+        stompClient.onDisconnect = () => {
+            updateStatus(false);
+            log('Disconnected');
+        };
+
+        document.getElementById('connect-btn').addEventListener('click', () => {
+            log('Connecting...');
+            stompClient.activate();
+        });
+
+        document.getElementById('disconnect-btn').addEventListener('click', () => {
+            log('Disconnecting...');
+            stompClient.deactivate();
+        });
+
+        document.getElementById('subscribe-btn').addEventListener('click', () => {
+            const topic = document.getElementById('sub-topic').value;
+            if (topic) {
+                log(`Subscribing to ${topic}...`);
+                stompClient.subscribe(topic, (message) => {
+                    log(`Received on ${topic}: ${message.body}`);
+                });
+            }
+        });
+
+        document.getElementById('send-btn').addEventListener('click', () => {
+            const topic = document.getElementById('send-topic').value;
+            const message = document.getElementById('send-message').value;
+            if (topic && message) {
+                log(`Sending to ${topic}: ${message}`);
+                stompClient.publish({ destination: topic, body: message });
+            }
+        });
+    </script>
+</body>
+</html>
